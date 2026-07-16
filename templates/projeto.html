@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Materiais do Projeto</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --bg: #f4f6f9; --card: #fff; --txt: #212529; --brd: #dee2e6; }
+        [data-theme="dark"] { --bg: #121212; --card: #1e1e1e; --txt: #e0e0e0; --brd: #404040; }
+        body { background-color: var(--bg); color: var(--txt); font-family: 'Inter', sans-serif; padding: 20px; transition: 0.3s; }
+        .card-c { border: 1px solid var(--brd); border-radius: 12px; background: var(--card); margin-bottom: 1.5rem; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .form-control, .form-select { background: transparent; border: 1px solid var(--brd); color: var(--txt); }
+        .theme-toggle { cursor: pointer; background: none; border: none; font-size: 1.2rem; color: var(--txt); }
+        .table { color: var(--txt); }
+        [data-theme="dark"] .table { --bs-table-bg: transparent; --bs-table-color: #e0e0e0; }
+    </style>
+</head>
+<body class="p-3">
+    <div class="container" style="max-width: 900px;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div><h4 class="fw-bold m-0">{{ projeto.cliente }}</h4><span class="badge bg-dark">{{ projeto.status_global }}</span></div>
+            <div class="d-flex gap-2 align-items-center">
+                <button class="theme-toggle" id="btnTheme">🌙</button>
+                {% if request.args.get('origem') == 'historico' %}<a href="/historico_clientes" class="btn btn-outline-dark">Voltar ao Histórico</a>
+                {% else %}<a href="/producao" class="btn btn-outline-dark">Voltar à Produção</a>{% endif %}
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card-c">
+                    <h6 class="fw-bold mb-3 text-uppercase small">🛠️ Lançar Saída de Material</h6>
+                    <form method="POST" class="row g-2" onsubmit="var b=document.getElementById('btnL'); b.disabled=true; b.innerHTML='Processando...';">
+                        <div class="col-md-6"><select name="material_id" class="form-select" required><option value="" disabled selected>Selecionar Item...</option>{% for m in materiais %}<option value="{{ m.id }}">{{ m.nome }} (Estoque: {{ m.saldo }})</option>{% endfor %}</select></div>
+                        <div class="col-md-3"><input type="number" step="0.01" name="quantidade" class="form-control" placeholder="Qtd" required></div>
+                        <div class="col-md-3"><button type="submit" id="btnL" class="btn btn-dark w-100 fw-bold">LANÇAR</button></div>
+                    </form>
+                </div>
+                <div class="card-c">
+                    <h6 class="fw-bold mb-3 text-uppercase small">📋 Histórico de Consumo</h6>
+                    <table class="table table-sm">
+                        <thead class="opacity-50"><tr><th>Material</th><th>Qtd</th><th>Data/Hora</th></tr></thead>
+                        <tbody>{% for h in historico if h.tipo == 'saida' %}<tr><td>{{ h.material.nome }}</td><td class="text-danger fw-bold">-{{ h.quantidade }} {{ h.material.unidade }}</td><td class="small">{{ h.data.strftime('%d/%m %H:%M') }}</td></tr>{% endfor %}</tbody>
+                    </table>
+                </div>
+            </div>
+        <div class="card-c">
+            <h6 class="fw-bold mb-3 text-uppercase small">📂 Arquivos PDF</h6>
+            {% if projeto.arquivo_pdf %}
+                <a href="{{ url_for('uploaded_file', filename=projeto.arquivo_pdf) }}" class="btn btn-dark btn-sm w-100 mb-2" target="_blank">📄 VER PDF ATUAL</a>
+                
+                <!-- NOVO BOTÃO DE CONFERÊNCIA -->
+                <a href="/projeto/{{ projeto.id }}/conferir_lista" class="btn btn-warning btn-sm w-100 mb-3 fw-bold">⚡ CONFERIR LISTA DE COMPRA</a>
+            {% endif %}
+            
+            <form method="POST" enctype="multipart/form-data" class="small">
+                <label class="mb-1 opacity-75">Substituir PDF:</label>
+                <input type="file" name="file" class="form-control form-control-sm mb-2">
+                <button type="submit" class="btn btn-outline-dark btn-sm w-100">ATUALIZAR ARQUIVO</button>
+            </form>
+        </div>
+        </div>
+    </div>
+    <script>
+        const btn = document.getElementById('btnTheme');
+        const applyTheme = (t) => { document.body.setAttribute('data-theme', t); btn.innerText = t === 'dark' ? '☀️' : '🌙'; };
+        if(localStorage.getItem('theme')) applyTheme(localStorage.getItem('theme'));
+        btn.onclick = () => { const t = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; applyTheme(t); localStorage.setItem('theme', t); };
+    </script>
+</body>
+</html>

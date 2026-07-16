@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <title>Estoque</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8f9fa; --card-bg: #ffffff; --text-color: #212529; --input-bg: #ffffff; --border-color: #dee2e6;
+        }
+        [data-theme="dark"] {
+            --bg-color: #121212; --card-bg: #1e1e1e; --text-color: #e0e0e0; --input-bg: #2d2d2d; --border-color: #404040;
+        }
+        body { background-color: var(--bg-color); color: var(--text-color); font-family: 'Inter', sans-serif; transition: 0.3s; padding: 20px; }
+        
+        .card-custom { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 2rem; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .form-control { background-color: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-color); }
+        .table { color: var(--text-color); }
+        [data-theme="dark"] .table { --bs-table-bg: transparent; --bs-table-color: #e0e0e0; }
+        
+        .theme-toggle { cursor: pointer; background: none; border: none; font-size: 1.2rem; }
+    </style>
+</head>
+<body>
+    <div class="container" style="max-width: 1000px;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3>📦 Controle de Estoque</h3>
+            <div class="d-flex gap-3">
+                <button class="theme-toggle" id="btnTheme">🌙</button>
+                <a href="/" class="btn btn-outline-secondary">Voltar</a>
+            </div>
+        </div>
+
+        {% if is_admin %}
+        <div class="card-custom mb-4">
+            <h5 class="fw-bold mb-3">Cadastrar Material</h5>
+            <form method="POST" class="row g-2">
+                <div class="col-md-4"><input type="text" name="nome" class="form-control" placeholder="Nome do Item" required></div>
+                <div class="col-md-2"><input type="number" step="0.01" name="saldo" class="form-control" placeholder="Qtd Inicial" required></div>
+                <div class="col-md-2"><input type="number" step="0.01" name="minimo" class="form-control" placeholder="Mínimo" required></div>
+                <div class="col-md-2"><input type="text" name="unidade" class="form-control" placeholder="Un (m, un)" required></div>
+                <div class="col-md-2"><button type="submit" class="btn btn-dark w-100">Salvar</button></div>
+            </form>
+        </div>
+        {% endif %}
+    <!-- CAMPO DE BUSCA -->
+    <div class="mb-3">
+        <input type="text" id="buscaMaterial" class="form-control" placeholder="🔍 Buscar material pelo nome..." onkeyup="filtrarMateriais()">
+    </div>
+
+    <!-- TABELA ÚNICA E ORGANIZADA -->
+    <div class="card-custom p-0 overflow-hidden">
+        <table class="table table-hover mb-0 align-middle" id="tabelaMateriais">
+            <thead class="table-dark">
+                <tr>
+                    <th>Item</th>
+                    <th>Saldo</th>
+                    <th>Mínimo</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in materiais %}
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                    <!-- 1. Nome com a classe para a busca -->
+                    <td class="ps-4 nome-item">{{ m.nome }}</td>
+                    
+                    <!-- 2. Saldo -->
+                    <td>
+                        <span class="badge {{ 'bg-danger' if m.saldo <= m.minimo else 'bg-success' }}" style="font-size: 0.9rem;">
+                            {{ m.saldo }} {{ m.unidade }}
+                        </span>
+                    </td>
+                    
+                    <!-- 3. Mínimo -->
+                    <td>{{ m.minimo }} {{ m.unidade }}</td>
+                    
+                    <!-- 4. Ações (Entrada e Histórico mantidos aqui!) -->
+                    <td class="pe-4">
+                        <form action="/entrada_estoque" method="POST" class="d-flex gap-1">
+                            <input type="hidden" name="material_id" value="{{ m.id }}">
+                            <input type="number" name="quantidade" step="0.01" class="form-control form-control-sm" style="width: 80px;" placeholder="+Qtd">
+                            <button class="btn btn-sm btn-outline-success">Entrada</button>
+                            <a href="/material/{{ m.id }}" class="btn btn-sm btn-outline-secondary">Histórico</a>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const btnTheme = document.getElementById('btnTheme');
+        const currentTheme = localStorage.getItem('theme');
+        if (currentTheme) { document.body.setAttribute('data-theme', currentTheme); btnTheme.innerText = currentTheme === 'dark' ? '☀️' : '🌙'; }
+        btnTheme.addEventListener('click', () => {
+            let theme = document.body.getAttribute('data-theme');
+            let newTheme = theme === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            btnTheme.innerText = newTheme === 'dark' ? '☀️' : '🌙';
+        });
+         function filtrarMateriais() {
+         let input = document.getElementById("buscaMaterial");
+         let filtro = input.value.toUpperCase();
+        let tabela = document.getElementById("tabelaMateriais");
+        let linhas = tabela.getElementsByTagName("tr");
+
+        for (let i = 1; i < linhas.length; i++) {
+        let celula = linhas[i].getElementsByClassName("nome-item")[0];
+        if (celula) {
+            let texto = celula.textContent || celula.innerText;
+            if (texto.toUpperCase().indexOf(filtro) > -1) {
+                linhas[i].style.display = "";
+            } else {
+                linhas[i].style.display = "none";
+            }
+        }
+    }
+}
+
+    </script>
+</body>
+</html>

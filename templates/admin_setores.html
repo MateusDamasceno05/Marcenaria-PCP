@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurar Setores</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light p-4">
+    <div class="container bg-white p-4 rounded shadow" style="max-width: 700px;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3>🏷️ Gerenciar Setores</h3>
+            <a href="/" class="btn btn-secondary">🏠 Voltar</a>
+        </div>
+        
+        <div class="card mb-4 bg-light border-0">
+            <div class="card-body">
+                <form method="POST" class="row g-2">
+                    <input type="hidden" name="tipo" value="novo">
+                    <div class="col-md-9">
+                        <label class="form-label small">Nome do Setor:</label>
+                        <input type="text" name="nome" class="form-control" placeholder="Ex: Acabamento" required>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-success w-100">Criar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <table class="table table-bordered align-middle">
+            <thead class="table-dark text-center">
+                <tr>
+                    <th>Nome do Setor</th>
+                    <th style="width: 180px;">Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in setores %}
+                <tr>
+                    <td>{{ s.nome }}</td>
+                    <td class="text-center">
+                        {% if s.nome != 'Admin' and s.nome != 'Estoque' %}
+                        <div class="btn-group">
+                            <a href="/admin/editar_setor/{{ s.id }}" class="btn btn-warning btn-sm">✏️</a>
+                            <form method="POST" style="display:inline;" onsubmit="return confirm('Deseja excluir este setor?')">
+                                <input type="hidden" name="tipo" value="deletar">
+                                <input type="hidden" name="id_setor" value="{{ s.id }}">
+                                <button class="btn btn-danger btn-sm">🗑️</button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <span class="badge bg-secondary">Padrão</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

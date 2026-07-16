@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produção - Kanban</title>
+    <!-- CSS DO BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- SEU CSS GLOBAL -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="navbar-top">
+        <div class="d-flex align-items-center">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" height="32" class="me-3" style="filter: grayscale(100%)" onerror="this.style.display='none'">
+            <div><h6 class="m-0 fw-bold text-uppercase">Chão de Fábrica</h6><small class="opacity-75">{{ usuario }} | {{ setor_usuario }}</small></div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button class="theme-toggle" id="btnTheme">🌙</button>
+            {% if is_admin %}
+            <button class="btn-erp" data-bs-toggle="modal" data-bs-target="#modalExtra" type="button">⚡ EXTRA</button>
+            <button class="btn-erp" data-bs-toggle="modal" data-bs-target="#modalNovo" type="button">+ NOVO</button>
+            {% endif %}
+            <a href="/" class="btn-erp">VOLTAR</a>
+        </div>
+    </div>
+    <div class="kanban-area">
+        {% for etapa in etapas %}
+        <div class="coluna {{ 'coluna-final' if etapa.nome == ultima_etapa_nome }}">
+            <div class="coluna-header">{{ etapa.nome }} {% if etapa.nome == ultima_etapa_nome %}<br><small>(ADMIN FINALIZA)</small>{% endif %}</div>
+            <div class="coluna-body">
+                {% for t in tarefas if t.etapa == etapa.nome %}
+                <div class="card-tarefa {{ 'status-andamento' if t.status == 'Andamento' else 'status-pausado' if t.status == 'Pausado' }}">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="fw-bold text-uppercase small">{{ t.projeto.cliente }}</span>
+                        {% if is_admin %}<a href="/editar_projeto/{{ t.projeto.id }}" class="text-decoration-none">✏️</a>{% endif %}
+                    </div>
+                    <div class="text-center">
+                        {% if t.status == 'Andamento' %}
+                            <span class="timer" data-inicio="{{ t.inicio_tarefa.isoformat() }}">00:00:00</span>
+                            <div class="d-flex gap-1">
+                                {% if is_admin %}<a href="/controle_tarefa/{{ t.id }}/pausar" class="btn btn-outline-secondary btn-sm flex-fill">⏸</a>{% endif %}
+                                {% if etapa.nome == ultima_etapa_nome %}
+                                    {% if is_admin %}<a href="/controle_tarefa/{{ t.id }}/concluir" class="btn btn-black w-100" onclick="return confirm('Arquivar cliente?')">🏁 ARQUIVAR</a>{% endif %}
+                                {% else %}
+                                    <a href="/controle_tarefa/{{ t.id }}/concluir" class="btn btn-black w-100" onclick="return confirm('Concluir?')">✅ CONCLUIR</a>
+                                {% endif %}
+                            </div>
+                        {% elif t.status == 'Pausado' %}
+                            <span class="badge bg-warning text-dark mb-2">PAUSADO</span>
+                            <a href="/controle_tarefa/{{ t.id }}/iniciar" class="btn btn-black w-100">▶ RETOMAR</a>
+                        {% else %}
+                            <span class="badge bg-secondary mb-2 bg-opacity-25 text-dark">AGUARDANDO</span>
+                            <a href="/controle_tarefa/{{ t.id }}/iniciar" class="btn btn-black w-100">▶ INICIAR</a>
+                        {% endif %}
+                    </div>
+                    {% if tem_acesso_estoque %}
+                    <div class="card-divider d-flex justify-content-between">
+                        <a href="/projeto/{{ t.projeto.id }}" class="card-footer-link">📦 Materiais</a>
+                        <a href="/historico_producao/{{ t.projeto.id }}" class="card-footer-link">📋 Logs</a>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="modal fade" id="modalNovo" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><form action="/novo_cliente" method="POST"><div class="modal-header"><h5>Novo Cliente</h5></div><div class="modal-body"><input type="text" name="nome_cliente" class="form-control" placeholder="Nome do Cliente" required></div><div class="modal-footer"><button type="submit" class="btn btn-dark">Criar</button></div></form></div></div></div>
+    <div class="modal fade" id="modalExtra" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><form action="/adicionar_tarefa_extra" method="POST"><div class="modal-header"><h5>Etapa Extra</h5></div><div class="modal-body"><select name="projeto_id" class="form-select mb-2">{% for p in projetos %}<option value="{{ p.id }}">{{ p.cliente }}</option>{% endfor %}</select><select name="etapa_nome" class="form-select">{% for e in etapas %}<option value="{{ e.nome }}">{{ e.nome }}</option>{% endfor %}</select></div><div class="modal-footer"><button type="submit" class="btn btn-dark">Adicionar</button></div></form></div></div></div>
+
+    <script>
+        const btn = document.getElementById('btnTheme');
+        const applyTheme = (t) => { document.body.setAttribute('data-theme', t); btn.innerText = t === 'dark' ? '☀️' : '🌙'; };
+        if(localStorage.getItem('theme')) applyTheme(localStorage.getItem('theme'));
+        btn.onclick = () => { const t = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; applyTheme(t); localStorage.setItem('theme', t); };
+
+        function updateTimers() {
+            document.querySelectorAll('.timer').forEach(t => {
+                let agora = new Date(); let inicio = new Date(t.dataset.inicio);
+                let diff = Math.floor((agora - inicio) / 1000);
+                let h = Math.floor(diff / 3600); let m = Math.floor((diff % 3600) / 60); let s = diff % 60;
+                t.innerText = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+            });
+        }
+        setInterval(updateTimers, 1000);
+
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

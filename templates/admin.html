@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <title>Administração</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --bg: #f8f9fa; --card: #fff; --txt: #212529; --brd: #dee2e6; }
+        [data-theme="dark"] { --bg: #121212; --card: #1e1e1e; --txt: #e0e0e0; --brd: #404040; }
+        body { background: var(--bg); color: var(--txt); font-family: 'Inter'; padding: 20px; transition: 0.3s; }
+        .card-c { background: var(--card); border: 1px solid var(--brd); border-radius: 8px; padding: 1.5rem; margin-bottom: 20px; }
+        .form-control, .form-select { background: transparent; border: 1px solid var(--brd); color: var(--txt); }
+        .theme-toggle { cursor: pointer; background: none; border: none; font-size: 1.2rem; color: var(--txt); }
+        .btn-erp {
+          background-color: var(--txt);
+          color: var(--bg);
+          border: 2px solid var(--txt);
+          font-weight: 700;
+          border-radius: 6px;
+          padding: 6px 20px;
+          text-decoration: none;
+          font-size: 0.8rem;
+          transition: all 0.2s ease;
+          display: inline-block;}
+    </style>
+</head>
+<body>
+    <div class="container" style="max-width: 900px;">
+        {% with messages = get_flashed_messages(with_categories=true) %}{% for c, m in messages %}<div class="alert alert-{{c}} py-2">{{ m }}</div>{% endfor %}{% endwith %}
+        <div class="d-flex justify-content-between mb-4"><h3>⚙️ Configurações</h3><div class="d-flex gap-3"><button class="theme-toggle" id="btnT">🌙</button><a href="/" class="btn-erp">VOLTAR</a></div></div>
+        
+        <div class="card-c border-primary"><h6 class="fw-bold text-primary mb-3">☁️ SEGURANÇA DE DADOS (BACKUP)</h6><div class="row g-2"><div class="col-6"><a href="/admin/baixar_db" class="btn btn-dark w-100 fw-bold">⬇️ BAIXAR DB</a></div><div class="col-6"><a href="/admin/email_backup" class="btn btn-primary w-100 fw-bold">📧 BACKUP P/ E-MAIL</a></div></div></div>
+        
+        <div class="card-c"><h6 class="fw-bold mb-3">👥 CADASTRAR FUNCIONÁRIO</h6><form method="POST" class="row g-2"><input type="hidden" name="tipo" value="novo"><div class="col-md-4"><input type="text" name="nome" class="form-control" placeholder="Nome de Login" required></div><div class="col-md-3"><input type="password" name="senha" class="form-control" placeholder="Senha" required></div><div class="col-md-3"><select name="setor" class="form-select"><option value="Admin">Admin</option><option value="Estoque">Estoque</option>{% for e in etapas %}<option value="{{ e.nome }}">{{ e.nome }}</option>{% endfor %}</select></div><div class="col-md-2"><button type="submit" class="btn btn-dark w-100">ADD</button></div></form></div>
+        
+        <div class="card-c p-0 overflow-hidden"><table class="table table-hover mb-0 text-body">{% for u in usuarios %}<tr><td class="ps-3 py-3 fw-bold">{{ u.nome }} <span class="badge bg-secondary ms-2 small">{{ u.setor }}</span></td><td class="text-end pe-3 py-3"><a href="/admin/editar_usuario/{{ u.id }}" class="btn btn-sm btn-outline-secondary">Editar</a> {% if u.nome != 'admin' %}<form method="POST" class="d-inline"><input type="hidden" name="tipo" value="deletar"><input type="hidden" name="id_user" value="{{ u.id }}"><button class="btn btn-sm btn-danger">Excluir</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+    </div>
+    <script>
+        const btn = document.getElementById('btnT');
+        const apply = (t) => { document.body.setAttribute('data-theme', t); btn.innerText = t === 'dark' ? '☀️' : '🌙'; };
+        if(localStorage.getItem('theme')) apply(localStorage.getItem('theme'));
+        btn.onclick = () => { const t = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; apply(t); localStorage.setItem('theme', t); };
+    </script>
+</body>
+</html>

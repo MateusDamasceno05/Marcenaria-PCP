@@ -1,0 +1,9 @@
+venv/
+*.pyc
+__pycache__/
+instance/
+.env
+arquivos_clientes/*
+!arquivos_clientes/.gitkeep
+uploads/
+img/

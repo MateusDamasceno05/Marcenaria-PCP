@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <title>Editar Projeto</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --bg: #f8f9fa; --card: #fff; --txt: #212529; --brd: #dee2e6; }
+        [data-theme="dark"] { --bg: #121212; --card: #1e1e1e; --txt: #e0e0e0; --brd: #404040; }
+        body { background: var(--bg); color: var(--txt); padding: 40px; transition: 0.3s; }
+        .card-c { background: var(--card); border: 1px solid var(--brd); border-radius: 12px; padding: 2rem; max-width: 600px; margin: auto; }
+        .form-control, .form-select { background: transparent; border: 1px solid var(--brd); color: var(--txt); }
+    </style>
+</head>
+<body>
+<div class="card-c">
+        <h4 class="fw-bold mb-4">✏️ Editar Cliente</h4>
+        <form method="POST" action="{{ url_for('editar_projeto', id=projeto.id) }}">
+            <div class="mb-3"><label class="fw-bold small opacity-75">NOME DO CLIENTE</label><input type="text" name="nome" class="form-control" value="{{ projeto.cliente }}" required></div>
+            <div class="mb-4"><label class="fw-bold small opacity-75">STATUS GLOBAL</label><select name="status" class="form-select"><option value="Ativo" {% if projeto.status_global == 'Ativo' %}selected{% endif %}>Ativo (Em Produção)</option><option value="Arquivado" {% if projeto.status_global == 'Arquivado' %}selected{% endif %}>Arquivado (Finalizado)</option></select></div>
+            <hr>
+            <h6 class="fw-bold mb-3 small">ETAPAS ATUAIS</h6>
+            {% for t in projeto.tarefas if t.status != 'Finalizado' %}
+            <div class="mb-2 p-2 border rounded small d-flex justify-content-between align-items-center">
+                <span>{{ t.etapa }}</span>
+                <select name="etapa_tarefa_{{ t.id }}" class="form-select form-select-sm w-50">
+                    {% for e in etapas %}<option value="{{ e.nome }}" {% if t.etapa == e.nome %}selected{% endif %}>Mover para: {{ e.nome }}</option>{% endfor %}
+                </select>
+            </div>
+            {% endfor %}
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-dark w-100 fw-bold">SALVAR ALTERAÇÕES</button>
+                <a href="/producao" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+        <div class="mt-4 pt-3 border-top"><a href="/admin/excluir_projeto/{{ projeto.id }}" class="text-danger small" onclick="return confirm('ATENÇÃO: Isso apagará TODOS os dados deste cliente permanentemente. Confirma?')">Excluir Projeto Permanentemente</a></div>
+    </div>
+    <script>if(localStorage.getItem('theme')) document.body.setAttribute('data-theme', localStorage.getItem('theme'));</script>
+</body>
+</html>

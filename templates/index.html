@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Principal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #f8f9fa; --card: #fff; --txt: #212529; --brd: #dee2e6; }
+        [data-theme="dark"] { --bg: #121212; --card: #1e1e1e; --txt: #e0e0e0; --brd: #333; }
+        body { background-color: var(--bg); color: var(--txt); font-family: 'Inter', sans-serif; transition: 0.3s; }
+        .navbar { background: var(--card); border-bottom: 1px solid var(--brd); padding: 1rem 0; }
+        .navbar img { filter: grayscale(100%); height: 40px; }
+        [data-theme="dark"] .navbar img { filter: invert(1) grayscale(100%); }
+        .menu-card { border: 1px solid var(--brd); border-radius: 12px; background: var(--card); padding: 2.5rem; text-align: center; color: var(--txt); text-decoration: none; transition: 0.2s; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .menu-card:hover { transform: translateY(-5px); border-color: var(--txt); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .icon-large { font-size: 3.5rem; margin-bottom: 1rem; }
+        .card-title { font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+        .theme-toggle { cursor: pointer; font-size: 1.2rem; background: none; border: none; padding: 0 15px; color: var(--txt); }
+        .btn-sair { color: var(--txt); border: 2px solid var(--txt); font-weight: 700; border-radius: 6px; padding: 5px 20px; text-decoration: none; font-size: 0.8rem; }
+    </style
+</head>
+<body>
+    <nav class="navbar mb-5"><div class="container d-flex justify-content-between">
+        <div class="d-flex align-items-center">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" onerror="this.style.display='none'">
+            <div class="ms-3 text-uppercase fw-bold">Gestão Interna</div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <button class="theme-toggle" id="btnTheme">🌙</button>
+            <a href="/logout" class="btn-sair">SAIR</a>
+        </div>
+    </div></nav>
+    <div class="container"><div class="row g-4 justify-content-center">
+        <div class="col-12 col-md-4"><a href="/producao" class="menu-card"><span class="icon-large">🏭</span><h4 class="card-title">Produção</h4><p class="small opacity-75">Kanban & Tempos</p></a></div>
+        {% if is_admin %}
+        <div class="col-6 col-md-3"><a href="/admin/usuarios" class="menu-card"><span class="icon-large">👥</span><h6 class="card-title">Equipe</h6></a></div>
+        <div class="col-6 col-md-3"><a href="/admin/etapas" class="menu-card"><span class="icon-large">🏗️</span><h6 class="card-title">Etapas</h6></a></div>
+        {% endif %}
+        {% if tem_acesso_estoque %}
+        <div class="col-6 col-md-3"><a href="/estoque" class="menu-card"><span class="icon-large">📦</span><h6 class="card-title">Estoque</h6></a></div>
+        <div class="col-6 col-md-3"><a href="/historico_clientes" class="menu-card"><span class="icon-large">📂</span><h6 class="card-title">Histórico</h6></a></div>
+        {% endif %}
+    </div></div>
+    <script>
+        const btn = document.getElementById('btnTheme');
+        const applyTheme = (t) => { document.body.setAttribute('data-theme', t); btn.innerText = t === 'dark' ? '☀️' : '🌙'; };
+        if(localStorage.getItem('theme')) applyTheme(localStorage.getItem('theme'));
+        btn.onclick = () => { const t = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; applyTheme(t); localStorage.setItem('theme', t); };
+    </script>
+</body>
+</html>

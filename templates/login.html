@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Marcenaria</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #e9ecef; --card: #fff; --txt: #212529; --input-bg: #f8f9fa; --input-brd: #ced4da; --btn-bg: #212529; --btn-txt: #fff; }
+        [data-theme="dark"] { --bg: #121212; --card: #1e1e1e; --txt: #e0e0e0; --input-bg: #2d2d2d; --input-brd: #404040; --btn-bg: #fff; --btn-txt: #000; }
+        body { background-color: var(--bg); color: var(--txt); font-family: 'Inter', sans-serif; height: 100vh; display: flex; align-items: center; justify-content: center; transition: 0.3s; margin: 0; }
+        .login-card { background: var(--card); padding: 2.5rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 400px; border: 1px solid var(--input-brd); position: relative; }
+        .logo-area img { max-height: 80px; filter: grayscale(100%); transition: 0.3s; }
+        [data-theme="dark"] .logo-area img { filter: invert(1) grayscale(100%); }
+        .form-select, .form-control { background-color: var(--input-bg); border: 1px solid var(--input-brd); padding: 12px; color: var(--txt); }
+        .btn-theme-toggle { position: absolute; top: -50px; right: 0; background: var(--card); border: 1px solid var(--input-brd); color: var(--txt); width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .btn-login { background-color: var(--btn-bg); color: var(--btn-txt); border: none; padding: 12px; font-weight: 700; width: 100%; border-radius: 6px; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <button class="btn-theme-toggle" id="btnTheme">🌙</button>
+        <div class="logo-area text-center mb-4">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" onerror="this.style.display='none'">
+            <h5 class="fw-bold mt-2 text-uppercase">Sistema de Produção</h5>
+        </div>
+        <form method="POST">
+            <div class="mb-3">
+                <label class="small fw-bold text-uppercase opacity-75">Quem é você?</label>
+                <select name="usuario" class="form-select" required>
+                    <option value="" disabled selected>Selecione...</option>
+                    {% for u in usuarios %}<option value="{{ u.nome }}">{{ u.nome }} ({{ u.setor }})</option>{% endfor %}
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="small fw-bold text-uppercase opacity-75">Senha</label>
+                <input type="password" name="senha" class="form-control" placeholder="••••••" required>
+            </div>
+            <button type="submit" class="btn btn-login">Entrar</button>
+        </form>
+    </div>
+    <script>
+        const btn = document.getElementById('btnTheme');
+        const applyTheme = (t) => { document.body.setAttribute('data-theme', t); btn.innerText = t === 'dark' ? '☀️' : '🌙'; };
+        if(localStorage.getItem('theme')) applyTheme(localStorage.getItem('theme'));
+        btn.onclick = () => { const t = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; applyTheme(t); localStorage.setItem('theme', t); };
+    </script>
+</body>
+</html>
