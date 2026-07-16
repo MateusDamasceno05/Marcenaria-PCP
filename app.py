@@ -112,6 +112,9 @@ def login_required(): return 'usuario' in session
 def is_admin(): return session.get('setor') == "Admin"
 def tem_acesso_estoque(): return session.get('setor') in ["Admin", "Estoque"]
 
+with app.app_context():
+    db.create_all()
+    
 # --- HISTÓRICO GERAL ---
 @app.route('/historico_clientes')
 def historico_clientes():
