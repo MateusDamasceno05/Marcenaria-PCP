@@ -114,7 +114,7 @@ def tem_acesso_estoque(): return session.get('setor') in ["Admin", "Estoque"]
 
 with app.app_context():
     db.create_all()
-    
+
 # --- HISTÓRICO GERAL ---
 @app.route('/historico_clientes')
 def historico_clientes():
@@ -528,6 +528,8 @@ def init_db():
             if primeira_etapa:
                 db.session.add(Tarefa(projeto_id=p.id, etapa=primeira_etapa.nome, tipo='padrao'))
                 db.session.commit()
+
+init_db()
 
 if __name__ == '__main__':
     init_db()
