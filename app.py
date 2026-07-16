@@ -400,6 +400,25 @@ def admin_usuarios():
         db.session.commit()
     return render_template('admin.html', usuarios=Usuario.query.all(), etapas=Etapa.query.order_by(Etapa.ordem).all())
 
+@app.route('/admin/editar_usuario/<int:id>', methods=['GET', 'POST'])
+def editar_usuario(id):
+    if not is_admin(): return redirect(url_for('index'))
+    u = Usuario.query.get_or_404(id)
+    # Apenas pegamos as etapas para o select, sem complicações
+    lista_etapas = Etapa.query.order_by(Etapa.ordem).all()
+    
+    if request.method == 'POST':
+        u.nome = request.form.get('nome')
+        u.setor = request.form.get('setor')
+        senha = request.form.get('senha')
+        if senha and senha.strip() != "":
+            u.senha = senha
+        db.session.commit()
+        flash("Usuário atualizado!", "success")
+        return redirect(url_for('admin_usuarios'))
+    
+    return render_template('editar_usuario.html', u=u, etapas=lista_etapas)
+
 @app.route('/admin/etapas', methods=['GET', 'POST'])
 def admin_etapas():
     if not is_admin(): return redirect(url_for('index'))
@@ -456,11 +475,11 @@ def init_db():
         # 1. Cria Usuários Padrão
         usuarios = [
             ('admin', '123', 'Admin'),
-            ('estoque_user', '123', 'Estoque'),
-            ('corte_user', '123', 'Corte'),
-            ('borda_user', '123', 'Borda'),
-            ('montagem_user', '123', 'Montagem'),
-            ('finalizacao_user', '123', 'Finalização')
+            ('estoque', '123', 'Estoque'),
+            ('corte', '123', 'Corte'),
+            ('borda', '123', 'Borda'),
+            ('montagem', '123', 'Montagem'),
+            ('finalizacao', '123', 'Finalização')
         ]
         for nome, senha, setor in usuarios:
             if not Usuario.query.filter_by(nome=nome).first():

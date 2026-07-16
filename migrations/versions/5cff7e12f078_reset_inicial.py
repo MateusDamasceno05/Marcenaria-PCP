@@ -1,8 +1,8 @@
-"""Estrutura inicial
+"""Reset Inicial
 
-Revision ID: 6c9acbf5bbef
+Revision ID: 5cff7e12f078
 Revises: 
-Create Date: 2026-07-15 09:59:18.853517
+Create Date: 2026-07-16 16:36:56.921733
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = '6c9acbf5bbef'
+revision = '5cff7e12f078'
 down_revision = None
 branch_labels = None
 depends_on = None
