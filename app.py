@@ -14,7 +14,10 @@ from email import encoders
 
 app = Flask(__name__)
 app.secret_key = 'chave_secreta_marcenaria_2024'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///estoque.db'
+banco_url = os.environ.get('DATABASE_URL', 'sqlite:///estoque.db')
+if banco_url.startswith("postgres://"):
+    banco_url = banco_url.replace("postgres://", "postgresql://", 1)
+app.config['SQLALCHEMY_DATABASE_URI'] = banco_url
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 # --- CONFIGURAÇÃO DE UPLOAD SEGURA ---
