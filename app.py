@@ -452,18 +452,57 @@ def historico_material(id):
 def init_db():
     with app.app_context():
         db.create_all()
-        if not Usuario.query.filter_by(nome='admin').first(): 
-            db.session.add(Usuario(nome='admin', senha='123', setor='Admin'))
+
+        # 1. Cria Usuários Padrão
+        usuarios = [
+            ('admin', '123', 'Admin'),
+            ('estoque_user', '123', 'Estoque'),
+            ('corte_user', '123', 'Corte'),
+            ('borda_user', '123', 'Borda'),
+            ('montagem_user', '123', 'Montagem'),
+            ('finalizacao_user', '123', 'Finalização')
+        ]
+        for nome, senha, setor in usuarios:
+            if not Usuario.query.filter_by(nome=nome).first():
+                db.session.add(Usuario(nome=nome, senha=senha, setor=setor))
+
+        # 2. Cria Etapas
         if not Etapa.query.first():
-            db.session.add(Etapa(nome="Corte", ordem=1))
-            db.session.add(Etapa(nome="Borda", ordem=2))
-            db.session.add(Etapa(nome="Montagem", ordem=3))
-            db.session.add(Etapa(nome="Finalização", ordem=4))
-            db.session.commit()
+            etapas = [("Corte", 1), ("Borda", 2), ("Montagem", 3), ("Finalização", 4)]
+            for nome, ordem in etapas:
+                db.session.add(Etapa(nome=nome, ordem=ordem))
+        
+        db.session.commit()
+
+        # 3. Cria Materiais (20 itens de marcenaria)
         if not Material.query.first():
-            db.session.add(Material(nome='Corrediça 500mm', saldo=100, minimo=50, unidade='un'))
-            db.session.add(Material(nome='Parafuso 3.5x30mm', saldo=500, minimo=200, unidade='un'))
+            materiais = [
+                ('Parafuso 3.5x16mm', 1000, 200, 'un'), ('Parafuso 3.5x40mm', 150, 200, 'un'), # Abaixo do mínimo
+                ('Parafuso 4.0x50mm', 500, 100, 'un'), ('Corrediça Telescópica 350mm', 20, 50, 'un'), # Abaixo
+                ('Corrediça Telescópica 450mm', 80, 40, 'un'), ('Dobradiça Caneco 35mm', 300, 100, 'un'),
+                ('Dobradiça Caneco c/ Amortecedor', 40, 100, 'un'), # Abaixo
+                ('Cola de Contato (Lata)', 5, 2, 'un'), ('Fita de Borda 22mm (Branca)', 100, 50, 'm'),
+                ('Fita de Borda 22mm (Preta)', 20, 50, 'm'), # Abaixo
+                ('Cavilha 6mm', 2000, 500, 'un'), ('Cavilha 8mm', 1000, 500, 'un'),
+                ('Puxador Perfil Alumínio', 30, 20, 'un'), ('Cantoneira Zamac', 200, 100, 'un'),
+                ('Suporte Prateleira', 500, 200, 'un'), ('Perfil Puxador Gola', 10, 5, 'm'),
+                ('Pistão a Gás 80N', 10, 20, 'un'), # Abaixo
+                ('MDF Branco 15mm', 10, 5, 'chapa'), ('MDF Amadeirado 15mm', 2, 5, 'chapa'), # Abaixo
+                ('Tapafuro Adesivo', 500, 100, 'un')
+            ]
+            for nome, saldo, minimo, unidade in materiais:
+                db.session.add(Material(nome=nome, saldo=saldo, minimo=minimo, unidade=unidade))
             db.session.commit()
+
+        # 4. Cria Cliente Teste
+        if not Projeto.query.filter_by(cliente='Cliente Exemplo').first():
+            p = Projeto(cliente='Cliente Exemplo')
+            db.session.add(p)
+            db.session.commit()
+            primeira_etapa = Etapa.query.order_by(Etapa.ordem).first()
+            if primeira_etapa:
+                db.session.add(Tarefa(projeto_id=p.id, etapa=primeira_etapa.nome, tipo='padrao'))
+                db.session.commit()
 
 if __name__ == '__main__':
     init_db()
